@@ -26,10 +26,16 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Stage Pages files
+        run: |
+          mkdir -p _site/dist _site/licenses
+          cp index.html guide.html styles.css _site/
+          cp -R dist/. _site/dist/
+          cp licenses/heic-to-LGPL-3.0.txt _site/licenses/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
 
   deploy:
     environment:
