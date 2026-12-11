@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f2f3f3">
+    <meta name="description" content="努比亚独立墨水屏与手机壳墨水屏的本地图片处理和蓝牙传图客户端。">
+    <title>努比亚墨水屏 · 图片工作台</title>
+    <script>
+      (() => {
+        const choice = localStorage.getItem('inkako-theme') || 'auto';
+        const dark = choice === 'dark' || (choice === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#171a1c' : '#f2f3f3';
+      })();
+    </script>
+    <link rel="stylesheet" href="styles.css">
+    <script src="dist/app.js" type="module"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Inkako Studio 首页">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>INKAKO <b>STUDIO</b></span>
+      </a>
+      <div class="topbar-tools">
+        <a class="guide-link" href="guide.html">使用指南</a>
+        <div class="theme-control" role="group" aria-label="外观模式">
+          <button type="button" data-theme-choice="auto" aria-pressed="true">自动</button>
+          <button type="button" data-theme-choice="light" aria-pressed="false">浅色</button>
+          <button type="button" data-theme-choice="dark" aria-pressed="false">深色</button>
+        </div>
+        <div class="top-status"><span class="status-dot"></span><span id="connection-label">尚未连接</span></div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="intro">
+        <div>
+          <p class="eyebrow">BROWSER BLE CLIENT <span>·</span> EXPERIMENTAL</p>
+          <h1>把下一张图，送上墨水屏。</h1>
+          <p class="intro-copy">选择努比亚独立墨水屏或手机壳墨水屏，调整图像后通过蓝牙发送。</p>
+        </div>
+        <div class="device-state"><span class="status-dot" id="device-dot"></span><span id="device-name">等待设备</span></div>
+      </section>
+
+      <div class="main-grid">
+        <section class="editor-panel" aria-label="图片编辑与预览">
+          <div class="panel-heading">
+            <div><span class="step">01</span><h2>图像画布</h2></div>
+            <button class="icon-button" id="clear-image" type="button" title="移除图片" aria-label="移除图片" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button>
+          </div>
+          <label class="dropzone" id="dropzone" for="image-input">
+            <input id="image-input" type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,.avif,.heic,.heif,.tif,.tiff,.hdr,.rgbe,.exr,.jxl,image/*" hidden>
+            <span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15v4h14v-4"/></svg></span>
+            <span class="drop-title">拖入图片，或 <u>浏览文件</u></span>
+            <span class="drop-caption">PNG、JPG、AVIF、HEIC/HEIF、TIFF、HDR、EXR 等 · 本机处理</span>
+          </label>
+          <div class="preview-wrap" id="preview-wrap" hidden>
+            <canvas id="preview" aria-label="墨水屏处理后图片预览"></canvas>
+            <div class="preview-meta"><span id="image-meta">未载入图片</span><span id="payload-meta">0 B</span></div>
+          </div>
+          <div class="queue-controls">
+            <label class="secondary-button" for="queue-input"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg><span>添加轮播图片</span></label>
+            <input id="queue-input" type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,.avif,.heic,.heif,.tif,.tiff,.hdr,.rgbe,.exr,.jxl,image/*" multiple hidden>
+            <span class="queue-summary" id="queue-summary">轮播列表为空</span>
+          </div>
+          <div class="queue-list" id="queue-list" aria-label="轮播图片列表"></div>
+          <div class="image-controls">
+            <label class="field-label" for="fit-mode">图像适配</label>
+            <select id="fit-mode"><option value="contain">完整显示</option><option value="cover">填满屏幕</option></select>
+            <label class="check-label"><input id="dither-toggle" type="checkbox" checked><span>抖动</span></label>
+          </div>
+          <div class="color-controls">
+            <label class="field-label" for="hdr-mode">HDR 转 SDR</label>
+            <select id="hdr-mode"><option value="auto">自动（AgX）</option><option value="aces">ACES</option><option value="neutral">Khronos Neutral</option><option value="reinhard">Reinhard</option></select>
+            <label class="check-label gamut-label"><input id="gamut-toggle" type="checkbox" checked><span>色域压缩</span></label>
+          </div>
+          <div class="palette-row"><span>设备色板</span><div class="swatches" id="swatches"></div><span id="palette-name">六色</span></div>
+        </section>
+
+        <aside class="control-panel" aria-label="设备与传输控制">
+          <div class="panel-heading">
+            <div><span class="step">02</span><h2>设备连接</h2></div>
+            <span class="protocol-tag">BLE · V2</span>
+          </div>
+          <div class="device-card">
+            <div class="device-visual" aria-hidden="true"><div class="device-screen"><canvas id="mini-preview" width="72" height="100"></canvas></div><span class="device-led"></span></div>
+          <div class="device-details"><span class="detail-label">设备类型</span><select id="device-model"><option value="auto">连接后自动识别</option><option value="E64">努比亚独立墨水屏</option><option value="E368">努比亚手机壳墨水屏</option></select><span class="detail-label resolution-label">屏幕分辨率</span><div class="resolution"><span id="resolution-value" aria-live="polite">连接后读取设备信息</span><small>px</small></div></div>
+          </div>
+          <button class="primary-button" id="connect-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg><span>扫描并连接</span></button>
+          <button class="send-button" id="send-button" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5 21 3Z"/></svg><span>发送到墨水屏</span></button>
+          <div class="progress-block" id="progress-block" hidden><div class="progress-head"><span id="transfer-label">准备发送</span><span id="progress-value">0%</span></div><progress id="transfer-progress" value="0" max="100"></progress></div>
+          <div class="notice"><span class="notice-icon">i</span><p>首次使用需在浏览器允许蓝牙访问。发送过程保持此页面打开，墨水屏刷新需要一些时间。</p></div>
+          <div class="carousel-control"><label class="check-label carousel-toggle"><input id="carousel-enabled" type="checkbox"><span>设备自动轮播</span></label><label class="field-label" for="carousel-interval">切换间隔</label><select id="carousel-interval" disabled><option value="0">10 分钟</option><option value="1">30 分钟</option><option value="2">60 分钟</option><option value="3">120 分钟</option><option value="4">6 小时</option><option value="5">12 小时</option></select><button class="secondary-button carousel-save" id="carousel-save" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"/></svg><span>保存轮播</span></button></div>
+          <div class="support-note" id="support-note">连接后读取设备广播信息，识别屏幕分辨率和颜色配置。添加多张图片后，可设置设备自动轮播。</div>
+        </aside>
+      </div>
+
+      <section class="activity" aria-label="传输记录">
+        <div class="activity-heading"><h2>传输记录</h2><button class="text-button" id="clear-log" type="button">清空</button></div>
+        <div id="log-list" class="log-list"><div class="empty-log">载入图片或连接设备后，状态会显示在这里。</div></div>
+      </section>
+      <footer class="footer"><span>INKAKO STUDIO <span class="footer-sep">/</span> 本机图片处理</span><span>Web Bluetooth 需要 HTTPS 与兼容浏览器</span></footer>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

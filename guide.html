@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f2f3f3">
+    <meta name="description" content="努比亚独立墨水屏与手机壳墨水屏网页客户端使用指南。">
+    <title>使用指南 · INKAKO STUDIO</title>
+    <script>
+      (() => {
+        const choice = localStorage.getItem('inkako-theme') || 'auto';
+        const dark = choice === 'dark' || (choice === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#171a1c' : '#f2f3f3';
+      })();
+    </script>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+      .guide-shell{width:min(860px,calc(100% - 40px));margin:38px auto 52px}
+      .guide-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:34px}
+      .guide-nav a{color:var(--green);text-decoration:none;font-size:12px;font-weight:600}
+      .guide-kicker{margin:0 0 8px;color:var(--green);font-size:11px;font-weight:700}
+      .guide-shell h1{margin-bottom:10px;font-size:30px}
+      .guide-lede{max-width:680px;color:var(--muted);line-height:1.8}
+      .guide-content{margin-top:30px;border-top:1px solid var(--line)}
+      .guide-section{padding:24px 0;border-bottom:1px solid var(--line)}
+      .guide-section h2{margin:0 0 12px;font-size:17px;font-weight:600}
+      .guide-section p,.guide-section li{color:var(--muted);font-size:13px;line-height:1.85}
+      .guide-section p:last-child{margin-bottom:0}
+      .guide-section ol,.guide-section ul{padding-left:22px;margin:8px 0 0}
+      .guide-section li+li{margin-top:5px}
+      .guide-callout{padding:12px 14px;border-left:2px solid var(--amber);background:var(--surface);color:var(--muted)}
+      .guide-product{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+      .guide-product h3{margin:0 0 7px;font-size:14px;font-weight:600}
+      .guide-product p{margin:0}
+      .guide-footer{display:flex;justify-content:space-between;gap:12px;padding-top:20px;color:var(--muted);font-size:11px}
+      .guide-footer a{color:var(--green);text-decoration:none}
+      @media(max-width:600px){.guide-shell{width:calc(100% - 30px);margin:24px auto 34px}.guide-nav{margin-bottom:25px}.guide-shell h1{font-size:25px}.guide-product{grid-template-columns:1fr;gap:15px}.guide-footer{flex-direction:column}}
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="INKAKO STUDIO 首页">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>INKAKO <b>STUDIO</b></span>
+      </a>
+      <div class="topbar-tools">
+        <div class="theme-control" role="group" aria-label="外观模式">
+          <button type="button" data-theme-choice="auto" aria-pressed="true">自动</button>
+          <button type="button" data-theme-choice="light" aria-pressed="false">浅色</button>
+          <button type="button" data-theme-choice="dark" aria-pressed="false">深色</button>
+        </div>
+        <a class="guide-link" href="./">返回工作台</a>
+      </div>
+    </header>
+    <main class="guide-shell">
+      <p class="guide-kicker">努比亚墨水屏网页客户端</p>
+      <h1>使用指南</h1>
+      <p class="guide-lede">这份指南对应努比亚独立墨水屏和手机壳墨水屏的图片工作台。官方商品详情页可在下方打开；当前可读取到的页面只有社区应用外壳，因此产品具体参数以设备实测和官方页面显示为准。</p>
+      <div class="guide-content">
+        <section class="guide-section">
+          <h2>先选对应的屏幕</h2>
+          <div class="guide-product">
+            <div><h3>努比亚独立墨水屏</h3><p>用于单独使用的墨水屏设备。工作台会按当前配置生成六色预览。</p></div>
+            <div><h3>努比亚手机壳墨水屏</h3><p>用于带墨水屏的手机壳。工作台会按当前配置生成四色预览。</p></div>
+          </div>
+          <p class="guide-callout">型号名称是便于区分产品形态的描述。屏幕分辨率和颜色配置来自当前客户端的 APK 静态分析，其中手机壳参数仍属暂定，发送兼容性尚未实机确认。</p>
+        </section>
+        <section class="guide-section">
+          <h2>处理并发送图片</h2>
+          <ol>
+            <li>设备类型默认在连接后自动识别。也可手动选择独立墨水屏或手机壳墨水屏。</li>
+            <li>把图片拖入画布，或点击“浏览文件”。工作台会生成适配屏幕尺寸和颜色数量的预览。</li>
+            <li>选择“完整显示”以保留整张图，或选择“填满屏幕”以铺满画面。填满时画面边缘可能被裁切。</li>
+            <li>检查预览、抖动和色域压缩效果。需要处理 HDR 图片时，可选择色调映射方式。设备色板会显示在画布下方。</li>
+            <li>添加多张图片后，可逐张预览或从队列移除。连接设备并读取到屏幕参数后，启用设备自动轮播，选择间隔并保存设置。</li>
+            <li>点击“扫描并连接”，在浏览器弹出的设备选择框中选择墨水屏。连接后点击“发送到墨水屏”，并保持页面打开直到传输结束、设备完成刷新。</li>
+          </ol>
+        </section>
+        <section class="guide-section">
+          <h2>图片格式与色彩</h2>
+          <p>当前入口接受 PNG、JPEG、WebP、GIF、BMP、AVIF、HEIC/HEIF、TIFF、Radiance HDR、EXR 与 JPEG XL。动画图片按单帧载入；TIFF 读取首张图像。部分浏览器对 AVIF 的解码能力不同，HEIC/HEIF、TIFF 和 HDR 类格式由网页客户端内置解码器处理。</p>
+          <p>HDR 图片可选择 AgX、ACES、Khronos Neutral 或 Reinhard 色调映射，将高动态范围转换为普通 SDR 预览。带 HDR 增益图的 JPEG 只有在文件内含可识别增益图时才会执行 HDR 映射。</p>
+          <p>“色域压缩”会在转换到设备有限色板前收敛超出色板范围的颜色，减少高饱和区域映射时的突变。最终屏幕效果受面板色板和刷新表现影响，请以预览及设备实测为准。</p>
+        </section>
+        <section class="guide-section">
+          <h2>浏览器与连接要求</h2>
+          <ul>
+            <li>蓝牙连接使用 Web Bluetooth，需要 HTTPS 安全页面；本机开发时可使用 localhost。</li>
+            <li>建议使用支持 Web Bluetooth 的桌面版 Chrome 或 Edge。iPhone、iPad 和多数移动浏览器不能使用此连接流程。</li>
+            <li>首次连接时需在浏览器设备选择框中授权。工作台不会自动扫描、连接或发送图片。</li>
+            <li>图片在本机浏览器处理，不会上传到图片处理服务器。</li>
+          </ul>
+        </section>
+        <section class="guide-section">
+          <h2>遇到问题</h2>
+          <ul>
+            <li>看不到蓝牙连接按钮效果时，先确认页面使用 HTTPS 或 localhost，并换用桌面 Chrome/Edge。</li>
+            <li>设备没有出现在选择框时，确认设备已开机且在附近，并检查系统蓝牙是否开启。</li>
+            <li>连接成功但传输失败时，重新连接后再试。当前网页传输尚未经过真实设备验证，设备可能对蓝牙单包长度有限制。</li>
+            <li>图片无法载入时，可先用 PNG 或 JPEG 验证流程。高位深、特殊压缩方式或损坏文件可能超出解码器支持范围。</li>
+          </ul>
+        </section>
+        <section class="guide-section">
+          <h2>已知验证状态</h2>
+          <p>BLE 服务标识、特征标识、数据分包和独立墨水屏的分辨率来自随附安卓应用的静态分析。网页端尚未完成实机发送验证，手机壳墨水屏的分辨率和色彩编码仍需真实设备确认。多图传输与轮播设置已接入页面，设备端是否按预期切换仍需实测。</p>
+        </section>
+      </div>
+      <footer class="guide-footer">
+        <a href="https://m-bbs.ztedevices.com/package/detail/detail?id=6723078" target="_blank" rel="noreferrer">打开中兴社区商品详情页</a>
+        <a href="./">返回图片工作台</a>
+      </footer>
+    </main>
+    <script>
+      (() => {
+        const preference = window.matchMedia('(prefers-color-scheme: dark)');
+        let selected = localStorage.getItem('inkako-theme') || 'auto';
+        const apply = () => {
+          document.documentElement.dataset.theme = selected === 'dark' || (selected === 'auto' && preference.matches) ? 'dark' : 'light';
+          document.querySelector('meta[name="theme-color"]').content = document.documentElement.dataset.theme === 'dark' ? '#171a1c' : '#f2f3f3';
+          document.querySelectorAll('[data-theme-choice]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === selected)));
+        };
+        document.querySelectorAll('[data-theme-choice]').forEach((button) => button.addEventListener('click', () => {
+          selected = button.dataset.themeChoice;
+          localStorage.setItem('inkako-theme', selected);
+          apply();
+        }));
+        preference.addEventListener('change', () => { if (selected === 'auto') apply(); });
+        apply();
+      })();
+    </script>
+  </body>
+</html>
