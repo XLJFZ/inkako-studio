@@ -28,8 +28,9 @@ py -m http.server 8000
 - 自动、浅色和深色主题，默认跟随系统外观
 - PNG、JPEG、WebP、GIF、BMP、AVIF、HEIC/HEIF、TIFF、HDR、EXR 与 JPEG XL 图片入口
 - HDR 转 SDR、色域压缩、抖动和屏幕适配预览
+- 使用线性 RGB 误差扩散与 OKLab 感知距离进行有限色板量化，减少 APK 风格降级带来的色差
 - 多图队列、逐张预览、批量传输和设备自动轮播设置
-- 使用步骤和格式说明见 `guide.html`
+- 首页设备区域提供 Web Bluetooth 连接提示，完整的设备按键、App 配对、网页连接和故障排查见 `guide.html`
 
 `heic-to` 按 LGPL-3.0 发布，其许可文本位于 `licenses/heic-to-LGPL-3.0.txt`。其他直接依赖的许可为 MIT。
 
@@ -38,3 +39,4 @@ py -m http.server 8000
 客户端和 V2 分包器按 APK 反编译结果实现。尚未通过真实设备验证网页端写入长度、型号色彩编码、设备端缺包重传、轮播行为和刷新完成状态。浏览器没有 Android 应用的 MTU 协商接口，设备可能拒绝网页发送的较长 GATT 包。
 
 发送前请先连接设备并确认图片预览。页面不会自动扫描、连接或发送。
+
