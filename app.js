@@ -83,10 +83,12 @@ import * as protocol from './protocol.js';
     return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
   }
 
-  function rgbToOklab(r, g, b) {
-    const red = srgbToLinear(r);
-    const green = srgbToLinear(g);
-    const blue = srgbToLinear(b);
+  function linearToSrgb(value) {
+    const clamped = Math.max(0, Math.min(1, value));
+    return clamped <= 0.0031308 ? clamped * 12.92 : 1.055 * clamped ** (1 / 2.4) - 0.055;
+  }
+
+  function linearRgbToOklab(red, green, blue) {
     const l = Math.cbrt(0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue);
     const m = Math.cbrt(0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue);
     const s = Math.cbrt(0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue);
@@ -97,41 +99,47 @@ import * as protocol from './protocol.js';
     ];
   }
 
-  function oklabToRgb(lightness, a, b) {
+  function rgbToOklab(r, g, b) {
+    return linearRgbToOklab(srgbToLinear(r), srgbToLinear(g), srgbToLinear(b));
+  }
+
+  function oklabToLinearRgb(lightness, a, b) {
     const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
     const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
     const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
-    const channels = [
+    return [
       4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
       -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
       -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
-    ];
-    return channels.map((channel) => {
-      const encoded = channel <= 0.0031308 ? 12.92 * channel : 1.055 * channel ** (1 / 2.4) - 0.055;
-      return Math.max(0, Math.min(255, Math.round(encoded * 255)));
-    });
+    ].map((channel) => Math.max(0, Math.min(1, channel)));
+  }
+
+  function oklabToRgb(lightness, a, b) {
+    return oklabToLinearRgb(lightness, a, b).map((channel) => Math.round(linearToSrgb(channel) * 255));
   }
 
   function paletteLab(colors) {
     return colors.map((hex) => rgbToOklab(...[1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16))));
   }
 
-  function nearestColor(r, g, b, palette, maxChroma, gamutCompression) {
-    const lab = rgbToOklab(r, g, b);
+  function nearestColor(linearRgb, palette, maxChroma, gamutCompression) {
+    const lab = linearRgbToOklab(...linearRgb);
     const chroma = Math.hypot(lab[1], lab[2]);
     if (gamutCompression && chroma > maxChroma) {
-      const scale = maxChroma / chroma;
+      const scale = 0.72 + 0.28 * (maxChroma / chroma);
       lab[1] *= scale;
       lab[2] *= scale;
     }
-    const mappedRgb = gamutCompression ? oklabToRgb(...lab) : [r, g, b];
+    const mappedLinearRgb = gamutCompression ? oklabToLinearRgb(...lab) : linearRgb;
     let index = 0;
     let best = Number.POSITIVE_INFINITY;
     palette.forEach((color, currentIndex) => {
-      const distance = (lab[0] - color[0]) ** 2 + (lab[1] - color[1]) ** 2 + (lab[2] - color[2]) ** 2;
+      const lightnessDistance = (lab[0] - color[0]) ** 2;
+      const chromaDistance = (lab[1] - color[1]) ** 2 + (lab[2] - color[2]) ** 2;
+      const distance = lightnessDistance * 1.15 + chromaDistance;
       if (distance < best) { best = distance; index = currentIndex; }
     });
-    return { index, mappedRgb };
+    return { index, mappedLinearRgb };
   }
 
   function processImage(imageToProcess = sourceImage) {
@@ -157,35 +165,47 @@ import * as protocol from './protocol.js';
     const data = image.data;
     const colors = profile.colors;
     const palette = paletteLab(colors);
+    const paletteLinear = colors.map((hex) => [1, 3, 5].map((offset) => srgbToLinear(parseInt(hex.slice(offset, offset + 2), 16))));
     const maxChroma = Math.max(...palette.map((color) => Math.hypot(color[1], color[2])));
     const gamutCompression = el('gamut-toggle').checked;
     const indexes = new Uint8Array(profile.width * profile.height);
     const diffuse = el('dither-toggle').checked;
+    const workingLinear = new Float32Array(profile.width * profile.height * 3);
+    for (let pixel = 0; pixel < data.length; pixel += 4) {
+      workingLinear[(pixel / 4) * 3] = srgbToLinear(data[pixel]);
+      workingLinear[(pixel / 4) * 3 + 1] = srgbToLinear(data[pixel + 1]);
+      workingLinear[(pixel / 4) * 3 + 2] = srgbToLinear(data[pixel + 2]);
+    }
     for (let y = 0; y < profile.height; y += 1) {
       const reverse = diffuse && (y & 1) === 1;
       for (let step = 0; step < profile.width; step += 1) {
         const x = reverse ? profile.width - 1 - step : step;
         const pixel = (y * profile.width + x) * 4;
-        const r = data[pixel]; const g = data[pixel + 1]; const b = data[pixel + 2];
-        const quantized = nearestColor(r, g, b, palette, maxChroma, gamutCompression);
+        const linearPixel = (y * profile.width + x) * 3;
+        const quantized = nearestColor([
+          workingLinear[linearPixel],
+          workingLinear[linearPixel + 1],
+          workingLinear[linearPixel + 2]
+        ], palette, maxChroma, gamutCompression);
         const index = quantized.index;
         indexes[y * profile.width + x] = profile.deviceIndexes[index];
         const color = colors[index];
-        const mapped = quantized.mappedRgb;
+        const mapped = quantized.mappedLinearRgb;
         data[pixel] = parseInt(color.slice(1, 3), 16);
         data[pixel + 1] = parseInt(color.slice(3, 5), 16);
         data[pixel + 2] = parseInt(color.slice(5, 7), 16);
         if (diffuse) {
-          const er = mapped[0] - data[pixel]; const eg = mapped[1] - data[pixel + 1]; const eb = mapped[2] - data[pixel + 2];
+          const target = paletteLinear[index];
+          const er = mapped[0] - target[0]; const eg = mapped[1] - target[1]; const eb = mapped[2] - target[2];
           const direction = reverse ? -1 : 1;
           [[1, 0, 7], [-1, 1, 3], [0, 1, 5], [1, 1, 1]].forEach(([dx, dy, weight]) => {
             const nx = x + dx * direction;
             const ny = y + dy;
             if (nx < 0 || nx >= profile.width || ny >= profile.height) return;
-            const target = (ny * profile.width + nx) * 4;
-            data[target] = Math.max(0, Math.min(255, data[target] + er * weight / 16));
-            data[target + 1] = Math.max(0, Math.min(255, data[target + 1] + eg * weight / 16));
-            data[target + 2] = Math.max(0, Math.min(255, data[target + 2] + eb * weight / 16));
+            const targetPixel = (ny * profile.width + nx) * 3;
+            workingLinear[targetPixel] = Math.max(0, Math.min(1, workingLinear[targetPixel] + er * weight / 16));
+            workingLinear[targetPixel + 1] = Math.max(0, Math.min(1, workingLinear[targetPixel + 1] + eg * weight / 16));
+            workingLinear[targetPixel + 2] = Math.max(0, Math.min(1, workingLinear[targetPixel + 2] + eb * weight / 16));
           });
         }
         data[pixel + 3] = 255;
@@ -530,3 +550,4 @@ import * as protocol from './protocol.js';
   chooseModel();
   renderQueue();
 })();
+
