@@ -91,7 +91,7 @@
           <button class="primary-button" id="connect-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg><span>扫描并连接</span></button>
           <button class="send-button" id="send-button" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5 21 3Z"/></svg><span>发送到墨水屏</span></button>
           <div class="progress-block" id="progress-block" hidden><div class="progress-head"><span id="transfer-label">准备发送</span><span id="progress-value">0%</span></div><progress id="transfer-progress" value="0" max="100"></progress></div>
-          <div class="notice"><span class="notice-icon">i</span><p>首次使用需在浏览器允许蓝牙访问。发送过程保持此页面打开，墨水屏刷新需要一些时间。</p></div>
+          <div class="notice"><span class="notice-icon">i</span><p><strong>连接步骤</strong>：使用 HTTPS 页面和桌面版 Chrome/Edge，先打开墨水屏，再点击“扫描并连接”，在浏览器弹窗中选择设备并允许蓝牙访问。连接后网页会自动读取分辨率和颜色数量，无需手动填写。发送期间请保持页面打开。<a href="guide.html#browser-connection">查看完整蓝牙引导</a></p></div>
           <div class="carousel-control"><label class="check-label carousel-toggle"><input id="carousel-enabled" type="checkbox"><span>设备自动轮播</span></label><label class="field-label" for="carousel-interval">切换间隔</label><select id="carousel-interval" disabled><option value="0">10 分钟</option><option value="1">30 分钟</option><option value="2">60 分钟</option><option value="3">120 分钟</option><option value="4">6 小时</option><option value="5">12 小时</option></select><button class="secondary-button carousel-save" id="carousel-save" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"/></svg><span>保存轮播</span></button></div>
           <div class="support-note" id="support-note">连接后读取设备广播信息，识别屏幕分辨率和颜色配置。添加多张图片后，可设置设备自动轮播。</div>
         </aside>
@@ -106,3 +106,4 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </body>
 </html>
+
